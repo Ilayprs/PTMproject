@@ -15,7 +15,7 @@ import java.util.Random;
 import test.RequestParser.RequestInfo;
 
 
-public class MainTrain { // RequestParser
+public class MainTrain5 { // RequestParser
     
 
     private static void testParseRequest() {
