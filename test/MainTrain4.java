@@ -3,7 +3,7 @@ package test;
 import java.util.Random;
 
 
-public class MainTrain {
+public class MainTrain4 {
     
     public static void main(String[] args) {
         int c=Thread.activeCount();
