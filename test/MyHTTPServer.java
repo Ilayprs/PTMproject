@@ -9,7 +9,7 @@ import test.RequestParser.RequestInfo;
 public class MyHTTPServer extends Thread implements HTTPServer{
     private int port;
     private int nThreads;
-    private Map<String, Map<String, Servlet>> servlets;
+    private Map<String, Map<String, Servlet>> servlets;//httpCommand, uri, servlet
 
     public MyHTTPServer(int port,int nThreads){
         this.port = port;
