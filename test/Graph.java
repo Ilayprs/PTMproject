@@ -14,50 +14,35 @@ public class Graph extends ArrayList<Node>{
         }
         return false;
     }
-    public void createFromTopics() {
+    private HashMap<String, Node> NodesHelper;
+    private Node getNode(String name)
+    {
+        if(!NodesHelper.containsKey(name))
+        {
+            NodesHelper.put(name, new Node(name));
+
+        }
+        return NodesHelper.get(name);
+    }
+    public void createFromTopics()
+    {
+        clear();
+        NodesHelper = new HashMap<>();
         TopicManager tm = TopicManagerSingleton.get();
-        Map<String, Topic> map = tm.getData();
-        Map<String, Node> nodeMap = new HashMap<>();
-        StringBuilder sb;
-
-        for (Map.Entry<String, Topic> entry : map.entrySet()) {
-            sb = new StringBuilder(entry.getKey());
-            sb.insert(0, 'T');
-            String topicNodeName = sb.toString();
-
-            Node topicNode = nodeMap.get(topicNodeName);
-            if (topicNode == null) {
-                topicNode = new Node(topicNodeName);
-                nodeMap.put(topicNodeName, topicNode);
+        for(Topic t : tm.getTopics())
+        {
+            Node tn = getNode("T" + t.name);
+            for(Agent a : t.getSubs())
+            {
+                Node as = getNode("A" + a.getName());
+                tn.addEdge(as);
             }
-
-            Topic topic = entry.getValue();
-
-            for (Agent subscriber : topic.getSubs()) {
-                sb = new StringBuilder(subscriber.getName());
-                sb.insert(0, 'A');
-                String agentNodeName = sb.toString();
-
-                Node agentNode = nodeMap.get(agentNodeName);
-                if (agentNode == null) {
-                    agentNode = new Node(agentNodeName);
-                    nodeMap.put(agentNodeName, agentNode);
-                }
-                topicNode.addEdge(agentNode);
-            }
-
-
-            for (Agent publisher : topic.getPubs()) {
-                sb = new StringBuilder(publisher.getName());
-                sb.insert(0, 'A');
-                String agentNodeName = sb.toString();
-
-                if (!nodeMap.containsKey(agentNodeName)) {
-                    Node agentNode = new Node(agentNodeName);
-                    nodeMap.put(agentNodeName, agentNode);
-                }
+            for(Agent a : t.getPubs())
+            {
+                Node ap = getNode("A" + a.getName());
+                ap.addEdge(tn);
             }
         }
-        this.addAll(nodeMap.values());
+        addAll(NodesHelper.values());
     }
 }

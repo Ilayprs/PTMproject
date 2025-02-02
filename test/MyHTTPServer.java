@@ -1,5 +1,11 @@
 package test;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,9 +42,21 @@ public class MyHTTPServer extends Thread implements HTTPServer{
     }
 
     public void run(){
+        try(ServerSocket serverSocket = new ServerSocket(port)){
+            Thread[] threads = new Thread[nThreads];
+            for(int i = 0; i < nThreads; i++){
+                
+                
+                threads[i].start();
+            }
+                
+        }catch(IOException e){
+            e.printStackTrace();
+        }
     }
 
     public void close(){
+        
     }
 
 }

@@ -1,4 +1,5 @@
 package test;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,6 +26,9 @@ public class TopicManagerSingleton {
 
         public Map<String, Topic> getData() {
             return topicsMap;
+        }
+        public Collection<Topic> getTopics() {
+            return topicsMap.values();
         }
     }
     public static TopicManager get(){

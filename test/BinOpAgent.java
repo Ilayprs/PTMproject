@@ -5,54 +5,54 @@ import java.util.function.BinaryOperator;
 
 public class BinOpAgent implements Agent {
 
-    private Node n;
-    private Topic t1, t2, t3;
-    private BinaryOperator<Double> b;
-    private Double value1 = null;
-    private Double value2 = null;
+    String n;
+    String t1, t2, t3;
+    BinaryOperator<Double> b;
+    double value1;
+    double value2;
+    TopicManager tm;
 
     public BinOpAgent(String name, String firstTopic, String secondTopic, String out, BinaryOperator<Double> b) {
-        n = new Node(name);
-        t1 = TopicManagerSingleton.get().getTopic(firstTopic);
-        t2 = TopicManagerSingleton.get().getTopic(secondTopic);
-        t3 = TopicManagerSingleton.get().getTopic(out);
-
-        t1.subscribe(this);
-        t2.subscribe(this);
-
+        tm = TopicManagerSingleton.get();
+        t1 = firstTopic;
+        t2 = secondTopic;
+        t3 = out;
+        tm.getTopic(t1).subscribe(this);
+        tm.getTopic(t2).subscribe(this);
+        tm.getTopic(t3).addPublisher(this);
         this.b = b;
+        n = name;
     }
 
     @Override
     public void callback(String topic, Message msg) {
-        if (topic.equals(t1.name)) {
+        if (topic.equals(t1)) {
             value1 = msg.asDouble;
-        } else if (topic.equals(t2.name)) {
+        }if (topic.equals(t2)) {
             value2 = msg.asDouble;
         }
 
-        if (value1 != null && value2 != null) {
-            double result = b.apply(value1, value2);
-            t3.publish(new Message(result));
-            t3.addPublisher(this);
+        if (!Double.isNaN(value1) && !Double.isNaN(value2)) {
+            Double result = b.apply(value1, value2);
+            tm.getTopic(t3).publish(new Message(""+result));
         }
     }
 
     @Override
     public void reset() {
-        value1 = null;
-        value2 = null;
+        value1 = 0.0;
+        value2 = 0.0;
     }
 
     @Override
     public String getName() {
-        return n.getName();
+        return n;
     }
 
     @Override
     public void close() {
-        t1.unsubscribe(this);
-        t2.unsubscribe(this);
-        t3.removePublisher(this);
+        tm.getTopic(n).unsubscribe(this);
+        tm.getTopic(t2).unsubscribe(this);
+        tm.getTopic(t3).removePublisher(this);
     }
 }

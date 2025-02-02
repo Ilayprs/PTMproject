@@ -44,18 +44,21 @@ public class Node {
     }
 
     public boolean hasCycles() {
-        return helpHasCycles(this);
+        List<Node> visited = new ArrayList<>();
+        return helpHasCycles(this , visited);
     }
 
-    private boolean helpHasCycles(Node current) {
-        for (Node edge : edges) {
-            if (edge == current) {
-                return true;
-            }
-            if (edge.helpHasCycles(current)) {
+    private boolean helpHasCycles(Node current , List<Node> visited) {
+        if(visited.contains(current)){
+            return true;
+        }
+        visited.add(current);
+        for(Node edge : current.getEdges()){
+            if(helpHasCycles(edge, visited)){
                 return true;
             }
         }
+        visited.remove(current);
         return false;
     }
 }

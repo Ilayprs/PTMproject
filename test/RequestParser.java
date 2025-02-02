@@ -2,6 +2,7 @@ package test;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -9,22 +10,44 @@ public class RequestParser {
 
     public static RequestInfo parseRequest(BufferedReader reader) throws IOException { 
         String line = reader.readLine();
-        if (line == null) {
-            return null;
+        if (line == null && line.isEmpty()) throw new IOException("Empty request");
+
+        String[] requestParts = line.split(" ");
+        if (requestParts.length < 2) throw new IOException("Invalid request format");
+
+        String httpCommand = requestParts[0], uri = requestParts[1];
+        String[] uriParts = uri.split("\\?"), uriSegments = uriParts[0].substring(1).split("/");
+        Map<String, String> parameters = new HashMap<>();
+
+        if (uriParts.length > 1)
+            for (String pair : uriParts[1].split("&")) {
+                String[] keyValue = pair.split("=", 2);
+                parameters.put(keyValue[0], keyValue.length > 1 ? keyValue[1] : "");
+            }
+
+        int contentLength = 0;
+        String headerLine;
+        while ((headerLine = reader.readLine()) != null && !headerLine.isEmpty())
+            if (headerLine.toLowerCase().startsWith("content-length:"))
+                contentLength = Integer.parseInt(headerLine.split(":")[1].trim());
+
+        StringBuilder bodyBuilder = new StringBuilder();
+        String filename = null, bodyLine;
+        while (reader.ready() && (bodyLine = reader.readLine()) != null)
+            if (bodyLine.contains("=")) filename = bodyLine.split("=", 2)[1];
+            else bodyBuilder.append(bodyLine).append("\n");
+
+        if (filename != null) parameters.put("filename", filename);
+        byte[] content = bodyBuilder.toString().trim().getBytes();
+
+        // Ensure content ends with a newline (byte 10)
+        if (content.length == 0 || content[content.length - 1] != 10) {
+            byte[] newContent = Arrays.copyOf(content, content.length + 1);
+            newContent[content.length] = 10;
+            content = newContent;
         }
 
-        String httpCommand = line.split(" ")[0];
-        String uri = line.split(" ")[1];
-
-        String[] uriSegments = new String[2];
-        uriSegments[0] = uri.split("/")[1]; // "api"
-        uriSegments[1] = uri.split("/")[2].split("\\?")[0]; // "resource"
-
-        Map<String, String> parameters = new HashMap<>();
-        parameters.put(uri.split("\\?")[1].split("&")[0].split("=")[0] , uri.split("\\?")[1].split("&")[0].split("=")[1]);// id=123
-        parameters.put(uri.split("\\?")[1].split("&")[1].split("=")[0] , uri.split("\\?")[1].split("&")[1].split("=")[1]);// name=test
-
-        return new RequestInfo(httpCommand, uri, uriSegments, parameters, null);
+        return new RequestInfo(httpCommand, uri, uriSegments, parameters, content);
     }
 	    public static class RequestInfo {
         private final String httpCommand;
